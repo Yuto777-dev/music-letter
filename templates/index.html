@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>今日の一曲</title>
+</head>
+<body>
+  <h1>今日の一曲</h1>
+
+  <form action="/posts" method="post">
+    <p>
+      <label for="sender">送り主</label><br>
+      <select id="sender" name="sender" required>
+        <option value="me">自分</option>
+        <option value="partner">相手</option>
+      </select>
+    </p>
+
+    <p>
+      <label for="title">曲名</label><br>
+      <input type="text" id="title" name="title" required>
+    </p>
+
+    <p>
+      <label for="artist">アーティスト</label><br>
+      <input type="text" id="artist" name="artist" required>
+    </p>
+
+    <p>
+      <label for="url" >YTmusicのURL</label><br>
+      <input type="url" id="url" name="url" placeholder="https://" required>
+    </p>
+
+    <p>
+      <label for="message">ひとこと（20文字まで）</label><br>
+      <input type="text" id="message" name="message" maxlength="20" required>
+    </p>
+    <button type="submit">送る</button>
+  </form>
+  <h2>届いた曲</h2>
+{% for post in posts %}
+  <p>{{ post[2] }} {{ post[3]}}</p>
+{% endfor %}
+</body>
+</html>
