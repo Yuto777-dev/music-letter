@@ -9,15 +9,7 @@
   <h1>今日の一曲</h1>
   <p>今の人: {{ user }}</p>
 
-  <form action="/posts" method="post">
-    <p>
-      <label for="user_id">送り主</label><br>
-      <select id="user_id" name="user_id" required>
-        <option value="1">user1</option>
-        <option value="2">user2</option>
-      </select>
-    </p>
-
+  <form action="/posts?user={{ user }}" method="post">
     <p>
       <label for="title">曲名</label><br>
       <input type="text" id="title" name="title" required>

@@ -30,21 +30,26 @@ conn.execute("""
 conn.commit()
 conn.close()
 
+def get_user_id(user: int = 1):
+    return user
+
+
 @app.get("/", response_class=HTMLResponse)
 def hello(request: Request,user: int = 1):
     conn = sqlite3.connect('posts.db')
     rows = conn.execute("SELECT * FROM posts").fetchall()
     conn.close()
-    return templates.TemplateResponse(request,"index.html",{"posts": rows, "user": user})   
+    return templates.TemplateResponse(request,"index.html",{"posts": rows, "user": get_user_id(user)})   
 
 @app.post("/posts", response_class=HTMLResponse)
 def create_post(request: Request,
-                user_id: int = Form(),
+                user: int = 1,
                 title: str = Form(),
                 artist: str = Form(),
                 url: str = Form(),
                 message: str = Form(),
                 ):
+    user_id = get_user_id(user)
     posted_at = str(datetime.now())
     conn = sqlite3.connect('posts.db')
     conn.execute("""
@@ -53,5 +58,5 @@ def create_post(request: Request,
     """, (user_id, title, artist, url, message, posted_at))
     conn.commit()
     conn.close()
-    return templates.TemplateResponse(request,"done.html",{"user_id": user_id, "title": title, "artist": artist, "url": url, "message": message, "posted_at": posted_at})
+    return templates.TemplateResponse(request,"done.html",{"user": user_id, "title": title, "artist": artist, "url": url, "message": message, "posted_at": posted_at})
 
