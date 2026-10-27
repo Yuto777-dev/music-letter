@@ -10,7 +10,7 @@ conn = sqlite3.connect('posts.db')
 conn.execute("""
 CREATE TABLE IF NOT EXISTS posts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    sender TEXT NOT NULL,
+    user_id INTEGER NOT NULL,
     title TEXT NOT NULL,
     artist TEXT NOT NULL,
     url TEXT NOT NULL,
@@ -18,19 +18,28 @@ CREATE TABLE IF NOT EXISTS posts (
     posted_at TEXT NOT NULL
 );
 """)
+conn.execute("""
+CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL
+);
+""")
+conn.execute("""
+  INSERT OR IGNORE INTO users (id, name) VALUES (1, 'user1'), (2, 'user2');
+""")
 conn.commit()
 conn.close()
 
 @app.get("/", response_class=HTMLResponse)
-def hello(request: Request):
+def hello(request: Request,user: int = 1):
     conn = sqlite3.connect('posts.db')
     rows = conn.execute("SELECT * FROM posts").fetchall()
     conn.close()
-    return templates.TemplateResponse(request,"index.html",{"posts": rows})   
+    return templates.TemplateResponse(request,"index.html",{"posts": rows, "user": user})   
 
 @app.post("/posts", response_class=HTMLResponse)
 def create_post(request: Request,
-                sender: str = Form(),
+                user_id: int = Form(),
                 title: str = Form(),
                 artist: str = Form(),
                 url: str = Form(),
@@ -39,10 +48,10 @@ def create_post(request: Request,
     posted_at = str(datetime.now())
     conn = sqlite3.connect('posts.db')
     conn.execute("""
-    INSERT INTO posts (sender, title, artist, url, message, posted_at)
+    INSERT INTO posts (user_id, title, artist, url, message, posted_at)
     VALUES (?, ?, ?, ?, ?, ?)
-    """, (sender, title, artist, url, message, posted_at))
+    """, (user_id, title, artist, url, message, posted_at))
     conn.commit()
     conn.close()
-    return templates.TemplateResponse(request,"done.html",{"sender": sender, "title": title, "artist": artist, "url": url, "message": message, "posted_at": posted_at})
+    return templates.TemplateResponse(request,"done.html",{"user_id": user_id, "title": title, "artist": artist, "url": url, "message": message, "posted_at": posted_at})
 
