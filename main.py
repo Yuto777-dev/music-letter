@@ -25,6 +25,12 @@ CREATE TABLE IF NOT EXISTS users (
 );
 """)
 conn.execute("""
+CREATE TABLE IF NOT EXISTS sessions (
+    session_id TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL
+);
+""")
+conn.execute("""
   INSERT OR IGNORE INTO users (id, name) VALUES (1, 'user1'), (2, 'user2');
 """)
 conn.commit()
