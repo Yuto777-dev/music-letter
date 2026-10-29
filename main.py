@@ -80,3 +80,8 @@ def create_post(request: Request,
     conn.close()
     return templates.TemplateResponse(request,"done.html",{"user": user_id, "title": title, "artist": artist, "url": url, "message": message, "posted_at": posted_at})
 
+@app.get("/login", response_class=HTMLResponse)
+def login_form(request: Request):
+    return templates.TemplateResponse(request, "login.html", {})
+
+
