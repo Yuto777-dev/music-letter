@@ -3,6 +3,8 @@ from fastapi.templating import Jinja2Templates
 from fastapi.responses import HTMLResponse
 import sqlite3
 from datetime import datetime
+import secrets
+import hashlib
 app = FastAPI()
 templates = Jinja2Templates(directory="templates")
 
@@ -21,7 +23,9 @@ CREATE TABLE IF NOT EXISTS posts (
 conn.execute("""
 CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL
+    name TEXT NOT NULL,
+    password_hash TEXT NOT NULL,
+    salt TEXT NOT NULL
 );
 """)
 conn.execute("""
@@ -30,9 +34,16 @@ CREATE TABLE IF NOT EXISTS sessions (
     user_id INTEGER NOT NULL
 );
 """)
+#以下開発用accountの登録
+salt1 = secrets.token_hex(16)
+password_hash1 = hashlib.pbkdf2_hmac("sha256", "orehauser1".encode(), salt1.encode(),100000).hex()
+salt2 = secrets.token_hex(16)
+password_hash2 = hashlib.pbkdf2_hmac("sha256", "watasihauser2".encode(), salt2.encode(),100000).hex()
+
 conn.execute("""
-  INSERT OR IGNORE INTO users (id, name) VALUES (1, 'user1'), (2, 'user2');
-""")
+  INSERT OR IGNORE INTO users (id, name, password_hash, salt) VALUES (1, 'user1', ?, ?), (2, 'user2', ?, ?);
+""",(password_hash1,salt1,password_hash2,salt2))
+
 conn.commit()
 conn.close()
 
