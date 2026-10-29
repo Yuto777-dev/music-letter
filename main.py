@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS posts (
 conn.execute("""
 CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL,
+    name TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
     salt TEXT NOT NULL
 );
@@ -35,10 +35,13 @@ CREATE TABLE IF NOT EXISTS sessions (
 );
 """)
 #以下開発用accountの登録
+def hash_password(password: str, salt: str) -> str:
+    return hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), 100000).hex()
+
 salt1 = secrets.token_hex(16)
-password_hash1 = hashlib.pbkdf2_hmac("sha256", "orehauser1".encode(), salt1.encode(),100000).hex()
+password_hash1 = hash_password("orehauser1", salt1)
 salt2 = secrets.token_hex(16)
-password_hash2 = hashlib.pbkdf2_hmac("sha256", "watasihauser2".encode(), salt2.encode(),100000).hex()
+password_hash2 = hash_password("watasihauser2", salt2)
 
 conn.execute("""
   INSERT OR IGNORE INTO users (id, name, password_hash, salt) VALUES (1, 'user1', ?, ?), (2, 'user2', ?, ?);
