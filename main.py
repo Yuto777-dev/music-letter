@@ -84,4 +84,13 @@ def create_post(request: Request,
 def login_form(request: Request):
     return templates.TemplateResponse(request, "login.html", {})
 
-
+@app.post("/login", response_class=HTMLResponse)
+def login(request: Request, name: str = Form(), password: str = Form()):
+    conn = sqlite3.connect('posts.db')
+    row = conn.execute("SELECT password_hash,salt FROM users WHERE name = ?",(name,)).fetchone()
+    conn.close()
+    if row is not None :#row != Noneの方が俺は直感的だけどこっちがお作法らしい､いずれ慣れて!=が違和感になるのかも
+        password_hash,salt = row
+        if password_hash == hash_password(password,salt):
+            return HTMLResponse("ログイン成功") #仮
+    return templates.TemplateResponse(request, "login.html", {"error":"パスワードまたはユーザーネームが違います｡"}) #仮 
