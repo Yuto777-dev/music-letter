@@ -1,6 +1,6 @@
 from fastapi import FastAPI,Form,Request
 from fastapi.templating import Jinja2Templates
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 import sqlite3
 from datetime import datetime, timedelta
 import secrets
@@ -100,7 +100,7 @@ def login(request: Request, name: str = Form(), password: str = Form()):
             conn.execute("INSERT INTO sessions (session_id, user_id,expires_at) VALUES (?, ?, ?)",(session_id,id,expires_at))
             conn.commit()
             conn.close()
-            res = HTMLResponse("ログイン成功")
-            res.set_cookie(key="session_id",value= session_id,httponly=True)
+            res = RedirectResponse(url="/", status_code=303)
+            res.set_cookie(key="session_id",value= session_id,httponly=True, max_age=30*24*60*60)  # クッキーの有効期限を30日間に設定
             return res #仮
     return templates.TemplateResponse(request, "login.html", {"error":"パスワードまたはユーザーネームが違います｡"}) #仮 
