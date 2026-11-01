@@ -2,7 +2,7 @@ from fastapi import FastAPI,Form,Request
 from fastapi.templating import Jinja2Templates
 from fastapi.responses import HTMLResponse
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timedelta
 import secrets
 import hashlib
 app = FastAPI()
@@ -31,7 +31,8 @@ CREATE TABLE IF NOT EXISTS users (
 conn.execute("""
 CREATE TABLE IF NOT EXISTS sessions (
     session_id TEXT PRIMARY KEY,
-    user_id INTEGER NOT NULL
+    user_id INTEGER NOT NULL,
+    expires_at TEXT NOT NULL
 );
 """)
 #以下開発用accountの登録
@@ -95,7 +96,8 @@ def login(request: Request, name: str = Form(), password: str = Form()):
         if password_hash == hash_password(password,salt):
             conn = sqlite3.connect('posts.db')
             session_id = secrets.token_hex(16)
-            conn.execute("INSERT INTO sessions (session_id, user_id) VALUES (?, ?)",(session_id,id))
+            expires_at = str(datetime.now() + timedelta(days=30))  # セッションの有効期限
+            conn.execute("INSERT INTO sessions (session_id, user_id,expires_at) VALUES (?, ?, ?)",(session_id,id,expires_at))
             conn.commit()
             conn.close()
             res = HTMLResponse("ログイン成功")
