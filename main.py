@@ -51,26 +51,31 @@ conn.execute("""
 conn.commit()
 conn.close()
 
-def get_user_id(user: int = 1):
-    return user
-
+def get_user_id(request:Request):
+    session_id = request.cookies.get("session_id")
+    conn = sqlite3.connect('posts.db')
+    user_id = conn.execute("""SELECT user_id FROM sessions 
+                              WHERE session_id=? and expires_at > ? """,(session_id,str(datetime.now()))).fetchone()
+    conn.close()
+    if user_id is not None:
+        user_id = user_id[0]
+    return user_id
 
 @app.get("/", response_class=HTMLResponse)
-def hello(request: Request,user: int = 1):
+def hello(request: Request):
     conn = sqlite3.connect('posts.db')
     rows = conn.execute("SELECT * FROM posts").fetchall()
     conn.close()
-    return templates.TemplateResponse(request,"index.html",{"posts": rows, "user": get_user_id(user)})   
+    return templates.TemplateResponse(request,"index.html",{"posts": rows, "user": get_user_id(request)})   
 
 @app.post("/posts", response_class=HTMLResponse)
 def create_post(request: Request,
-                user: int = 1,
                 title: str = Form(),
                 artist: str = Form(),
                 url: str = Form(),
                 message: str = Form(),
                 ):
-    user_id = get_user_id(user)
+    user_id = get_user_id(request)
     posted_at = str(datetime.now())
     conn = sqlite3.connect('posts.db')
     conn.execute("""
