@@ -63,10 +63,13 @@ def get_user_id(request:Request):
 
 @app.get("/", response_class=HTMLResponse)
 def hello(request: Request):
+    user_id = get_user_id(request)
+    if user_id is None:
+        return RedirectResponse(url="/login", status_code=303)
     conn = sqlite3.connect('posts.db')
     rows = conn.execute("SELECT * FROM posts").fetchall()
     conn.close()
-    return templates.TemplateResponse(request,"index.html",{"posts": rows, "user": get_user_id(request)})   
+    return templates.TemplateResponse(request,"index.html",{"posts": rows, "user": user_id})   
 
 @app.post("/posts", response_class=HTMLResponse)
 def create_post(request: Request,
@@ -76,6 +79,8 @@ def create_post(request: Request,
                 message: str = Form(),
                 ):
     user_id = get_user_id(request)
+    if user_id is None:
+        return RedirectResponse(url="/login", status_code=303)
     posted_at = str(datetime.now())
     conn = sqlite3.connect('posts.db')
     conn.execute("""
