@@ -66,10 +66,12 @@ def hello(request: Request):
     user_id = get_user_id(request)
     if user_id is None:
         return RedirectResponse(url="/login", status_code=303)
+
+    approved_at = str(datetime.now() - timedelta(days=1))
     conn = sqlite3.connect('posts.db')
-    rows = conn.execute("SELECT * FROM posts").fetchall()
+    rows = conn.execute("SELECT * FROM posts WHERE posted_at <= ? AND user_id <> ?",(approved_at,user_id)).fetchall()
     conn.close()
-    return templates.TemplateResponse(request,"index.html",{"posts": rows, "user": user_id})   
+    return templates.TemplateResponse(request,"index.html",{"posts": rows, "user": user_id}) 
 
 @app.post("/posts", response_class=HTMLResponse)
 def create_post(request: Request,
