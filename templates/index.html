@@ -8,6 +8,9 @@
 <body>
   <h1>今日の一曲</h1>
   <p>今の人: {{ user }}</p>
+  <form action="/logout" method="post">
+    <button type="submit">ログアウト</button>
+  </form>
 
   <form action="/posts" method="post">
     <p>

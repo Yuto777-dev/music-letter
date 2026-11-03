@@ -104,9 +104,9 @@ def login(request: Request, name: str = Form(), password: str = Form()):
         id,password_hash,salt = row
 
         if password_hash == hash_password(password,salt):
-            conn = sqlite3.connect('posts.db')
             session_id = secrets.token_hex(16)
             expires_at = str(datetime.now() + timedelta(days=30))  # セッションの有効期限
+            conn = sqlite3.connect('posts.db')
             conn.execute("INSERT INTO sessions (session_id, user_id,expires_at) VALUES (?, ?, ?)",(session_id,id,expires_at))
             conn.commit()
             conn.close()
@@ -114,3 +114,14 @@ def login(request: Request, name: str = Form(), password: str = Form()):
             res.set_cookie(key="session_id",value= session_id,httponly=True, max_age=30*24*60*60)  # クッキーの有効期限を30日間に設定
             return res #仮
     return templates.TemplateResponse(request, "login.html", {"error":"パスワードまたはユーザーネームが違います｡"}) #仮 
+
+@app.post("/logout", response_class=HTMLResponse)
+def logout(request:Request):
+    session_id = request.cookies.get("session_id")
+    conn = sqlite3.connect('posts.db')
+    conn.execute("DELETE FROM sessions WHERE session_id = ?",(session_id,))
+    conn.commit()
+    conn.close()
+    res = RedirectResponse(url="/login", status_code=303)
+    res.delete_cookie("session_id")
+    return res
