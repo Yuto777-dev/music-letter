@@ -70,8 +70,9 @@ def hello(request: Request):
     approved_at = str(datetime.now() - timedelta(days=1))
     conn = sqlite3.connect('posts.db')
     rows = conn.execute("SELECT * FROM posts WHERE posted_at <= ? AND user_id <> ?",(approved_at,user_id)).fetchall()
+    username = conn.execute("SELECT name FROM users WHERE id = ?",(user_id,)).fetchone()[0]
     conn.close()
-    return templates.TemplateResponse(request,"index.html",{"posts": rows, "user": user_id}) 
+    return templates.TemplateResponse(request,"index.html",{"posts": rows, "user": user_id ,"username": username}) 
 
 @app.post("/posts", response_class=HTMLResponse)
 def create_post(request: Request,

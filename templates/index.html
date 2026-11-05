@@ -3,41 +3,328 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>今日の一曲</title>
+  <title>music-letter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@200;300;400&family=IBM+Plex+Mono:wght@300;400&display=swap">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #FFFFFF;
+      color: #111111;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-weight: 300;
+    }
+    a { color: #111111; }
+    a:hover { color: #444444; }
+    .mono { font-family: 'IBM Plex Mono', monospace; }
+
+    .page {
+      max-width: 430px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: 48px 24px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .app-name { font-size: 15px; font-weight: 400; letter-spacing: 0.08em; }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+    }
+    .header-link {
+      flex-shrink: 0;
+      padding: 12px 0;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+    }
+    .current-user {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      color: #6E6E6E;
+      font-size: 12px;
+    }
+    .current-user svg { flex-shrink: 0; }
+    .current-user-name {
+      max-width: 96px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .section { display: flex; flex-direction: column; }
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 12px;
+      font-weight: 400;
+      color: #6E6E6E;
+      letter-spacing: 0.12em;
+    }
+    .empty { margin: 0; font-size: 13px; color: #6E6E6E; }
+
+    .incoming {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      padding: 20px;
+      border: 1px solid #E2E2E2;
+      border-radius: 20px;
+    }
+    .incoming + .incoming { margin-top: 12px; }
+    .incoming-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .countdown { font-size: 28px; font-weight: 300; letter-spacing: 0.02em; }
+    .incoming-note { font-size: 12px; color: #6E6E6E; }
+
+    .icon-box {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #9A9A9A;
+    }
+    .icon-lock { width: 64px; height: 64px; border-radius: 12px; background: #F2F2F2; }
+    .icon-note { width: 56px; height: 56px; border-radius: 10px; background: #EDEDED; }
+
+    .song {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      padding: 16px 0;
+      border-top: 1px solid #EFEFEF;
+    }
+    .song-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+    .song-title {
+      font-size: 15px;
+      font-weight: 400;
+      overflow-wrap: anywhere;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1px;
+    }
+    .song-artist { font-size: 13px; color: #6E6E6E; overflow-wrap: anywhere; }
+    .song-message { margin-top: 6px; font-size: 13px; overflow-wrap: anywhere; }
+    .song-date { padding-top: 3px; font-size: 11px; color: #6E6E6E; }
+
+    .bottom {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .send-open {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 56px;
+      border-radius: 999px;
+      background: #111111;
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      list-style: none;
+    }
+    .send-open::-webkit-details-marker { display: none; }
+    .send-open:focus-visible { outline: 2px solid #111111; outline-offset: 3px; }
+    .send-note { font-size: 12px; color: #6E6E6E; text-align: center; }
+
+    .send-form {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      margin-top: 28px;
+    }
+    .field { display: flex; flex-direction: column; gap: 8px; }
+    .field-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .field label {
+      font-size: 12px;
+      font-weight: 400;
+      color: #6E6E6E;
+      letter-spacing: 0.12em;
+    }
+    .count { font-size: 12px; color: #6E6E6E; }
+    .field input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 0;
+      border: 0;
+      border-bottom: 1px solid #111111;
+      border-radius: 0;
+      outline: none;
+      background: transparent;
+      color: #111111;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 300;
+    }
+    .field input:focus { border-bottom-width: 2px; padding-bottom: 9px; }
+    .field input::placeholder { color: #767676; }
+    .send-submit {
+      height: 56px;
+      border: 0;
+      border-radius: 999px;
+      background: #111111;
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    .send-submit:hover { background: #333333; }
+
+    .logout-form { text-align: center; }
+    .logout {
+      min-height: 44px;
+      padding: 0 12px;
+      border: 0;
+      background: none;
+      color: #6E6E6E;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 300;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+  </style>
 </head>
 <body>
-  <h1>今日の一曲</h1>
-  <p>今の人: {{ user }}</p>
-  <p><a href="/list">音楽リスト</a></p>
-  <form action="/logout" method="post">
-    <button type="submit">ログアウト</button>
-  </form>
+  <div class="page">
+    <header class="header">
+      <span class="app-name">music-letter</span>
+      <div class="header-right">
+        <a class="header-link" href="/list">音楽リスト</a>
+        {% if username %}
+          <span class="current-user" title="{{ username }} でログイン中">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"></path></svg>
+            <span class="current-user-name">{{ username }}</span>
+          </span>
+        {% endif %}
+      </div>
+    </header>
 
-  <form action="/posts" method="post">
-    <p>
-      <label for="title">曲名</label><br>
-      <input type="text" id="title" name="title" required>
-    </p>
+    <section class="section">
+      <h2 class="section-title">配達中</h2>
+      {% for item in incoming %}
+        <div class="incoming">
+          <div class="icon-box icon-lock">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+          </div>
+          <div class="incoming-text">
+            <span class="countdown mono" data-posted-at="{{ item[0] }}">--:--:--</span>
+            <span class="incoming-note">相手から · {{ item[0][5:10].replace('-', '.') }} {{ item[0][11:16] }} 投函</span>
+          </div>
+        </div>
+      {% else %}
+        <p class="empty">配達中の曲はありません</p>
+      {% endfor %}
+    </section>
 
-    <p>
-      <label for="artist">アーティスト</label><br>
-      <input type="text" id="artist" name="artist" required>
-    </p>
+    <section class="section">
+      <h2 class="section-title">届いた曲</h2>
+      {% for post in posts %}
+        <div class="song">
+          <div class="icon-box icon-note">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="17" cy="16" r="3"></circle></svg>
+          </div>
+          <div class="song-text">
+            {% if post[4].startswith("https://") %}
+              <a class="song-title" href="{{ post[4] }}" rel="noopener noreferrer" target="_blank">{{ post[2] }}</a>
+            {% else %}
+              <span class="song-title">{{ post[2] }}</span>
+            {% endif %}
+            <span class="song-artist">{{ post[3] }}</span>
+            <span class="song-message">「{{ post[5] }}」</span>
+          </div>
+          <span class="song-date mono">{{ post[6][5:10].replace('-', '.') }}</span>
+        </div>
+      {% else %}
+        <p class="empty">まだ届いた曲はありません</p>
+      {% endfor %}
+    </section>
 
-    <p>
-      <label for="url" >YTmusicのURL</label><br>
-      <input type="url" id="url" name="url" placeholder="https://" required>
-    </p>
+    <div class="bottom">
+      <details>
+        <summary class="send-open">今日の一曲を送る</summary>
+        <form class="send-form" action="/posts" method="post">
+          <div class="field">
+            <label for="title">曲名</label>
+            <input type="text" id="title" name="title" required>
+          </div>
+          <div class="field">
+            <label for="artist">アーティスト</label>
+            <input type="text" id="artist" name="artist" required>
+          </div>
+          <div class="field">
+            <label for="url">YT MusicのURL</label>
+            <input type="url" id="url" name="url" placeholder="https://" required>
+          </div>
+          <div class="field">
+            <div class="field-head">
+              <label for="message">ひとこと</label>
+              <span class="count mono"><span id="message-count">0</span> / 35</span>
+            </div>
+            <input type="text" id="message" name="message" maxlength="35" placeholder="今日をひとことで" required>
+          </div>
+          <button class="send-submit" type="submit">送る</button>
+        </form>
+      </details>
+      <span class="send-note">送った曲は24時間後に届きます</span>
+      <form class="logout-form" action="/logout" method="post">
+        <button class="logout" type="submit">ログアウト</button>
+      </form>
+    </div>
+  </div>
 
-    <p>
-      <label for="message">ひとこと（35文字まで）</label><br>
-      <input type="text" id="message" name="message" maxlength="35" required>
-    </p>
-    <button type="submit">送る</button>
-  </form>
-  <h2>届いた曲</h2>
-{% for post in posts %}
-  <p>{{ post[2] }} {{ post[3]}}</p>
-{% endfor %}
+  <script>
+    // ひとことの文字数を表示する
+    const messageInput = document.getElementById("message");
+    const messageCount = document.getElementById("message-count");
+    messageInput.addEventListener("input", () => {
+      messageCount.textContent = messageInput.value.length;
+    });
+
+    // 配達中の曲が届くまでの残り時間を表示する
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const countdowns = document.querySelectorAll("[data-posted-at]");
+
+    function pad(number) {
+      return String(number).padStart(2, "0");
+    }
+
+    function updateCountdowns() {
+      countdowns.forEach((element) => {
+        const postedAt = new Date(element.dataset.postedAt.slice(0, 19).replace(" ", "T"));
+        const seconds = Math.max(0, Math.floor((postedAt.getTime() + DAY_MS - Date.now()) / 1000));
+        const hours = Math.floor(seconds / 3600);
+        const minutes = Math.floor((seconds % 3600) / 60);
+        element.textContent = `${pad(hours)}:${pad(minutes)}:${pad(seconds % 60)}`;
+      });
+    }
+
+    if (countdowns.length > 0) {
+      updateCountdowns();
+      setInterval(updateCountdowns, 1000);
+    }
+  </script>
 </body>
 </html>
