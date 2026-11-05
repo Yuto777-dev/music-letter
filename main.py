@@ -69,7 +69,7 @@ def hello(request: Request):
 
     approved_at = str(datetime.now() - timedelta(days=1))
     conn = sqlite3.connect('posts.db')
-    rows = conn.execute("SELECT * FROM posts WHERE posted_at <= ? AND user_id <> ?",(approved_at,user_id)).fetchall()
+    rows = conn.execute("SELECT * FROM posts WHERE posted_at <= ? AND user_id <> ? ORDER BY posted_at DESC",(approved_at,user_id)).fetchall()
     username = conn.execute("SELECT name FROM users WHERE id = ?",(user_id,)).fetchone()[0]
     incoming = conn.execute("""
     SELECT posts.posted_at, users.name
@@ -147,5 +147,5 @@ def music_list(request: Request):
     send_rows = conn.execute("SELECT * FROM posts WHERE user_id = ? ORDER BY posted_at DESC",(user_id,)).fetchall()
     receive_rows = conn.execute("SELECT * FROM posts WHERE posted_at <= ? and user_id <> ? ORDER BY posted_at DESC",(approved_at,user_id)).fetchall()
     conn.close()
-    return templates.TemplateResponse(request,"list.html",{"send_posts": send_rows, "user": user_id, "receive_posts": receive_rows})
+    return templates.TemplateResponse(request,"list.html",{"send_posts": send_rows, "user": user_id, "receive_posts": receive_rows, "approved_at": approved_at})
     
