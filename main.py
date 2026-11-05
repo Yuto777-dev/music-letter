@@ -1,4 +1,4 @@
-from fastapi import FastAPI,Form,Request
+from fastapi import FastAPI,Form,Request,HTTPException
 from fastapi.templating import Jinja2Templates
 from fastapi.responses import HTMLResponse, RedirectResponse
 import sqlite3
@@ -83,6 +83,9 @@ def create_post(request: Request,
     user_id = get_user_id(request)
     if user_id is None:
         return RedirectResponse(url="/login", status_code=303)
+
+    if len(message) > 35:
+        raise HTTPException(status_code=400, detail="不正な入力による字数制限")
     posted_at = str(datetime.now())
     conn = sqlite3.connect('posts.db')
     conn.execute("""
