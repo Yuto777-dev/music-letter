@@ -91,7 +91,7 @@ def create_post(request: Request,
     """, (user_id, title, artist, url, message, posted_at))
     conn.commit()
     conn.close()
-    return templates.TemplateResponse(request,"done.html",{"user": user_id, "title": title, "artist": artist, "url": url, "message": message, "posted_at": posted_at})
+    return RedirectResponse(url="/", status_code=303)
 
 @app.get("/login", response_class=HTMLResponse)
 def login_form(request: Request):
