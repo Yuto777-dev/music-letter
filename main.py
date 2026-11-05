@@ -130,3 +130,14 @@ def logout(request:Request):
     res = RedirectResponse(url="/login", status_code=303)
     res.delete_cookie("session_id")
     return res
+
+@app.get("/list", response_class=HTMLResponse)
+def music_list(request: Request):
+    user_id = get_user_id(request)
+    if user_id is None:
+        return RedirectResponse(url="/login", status_code=303)
+    conn = sqlite3.connect("posts.db")
+    rows = conn.execute("SELECT * FROM posts WHERE user_id = ? ORDER BY posted_at DESC",(user_id,)).fetchall()
+    conn.close()
+    return templates.TemplateResponse(request,"list.html",{"posts": rows, "user": user_id})
+    

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>音楽リスト</title>
+</head>
+<body>
+  <h1>音楽リスト</h1>
+  <p><a href="/">ホームへ戻る</a></p>
+
+  <h2>送った曲</h2>
+  {% for post in posts %}
+    <div>
+      <p>{{ post[2] }} / {{ post[3] }}</p>
+      <p>{{ post[5] }}</p>
+      {% if post[4].startswith("https://") %}
+        <p><a href="{{ post[4] }}" rel="noopener noreferrer" target="_blank">聴く</a></p>
+      {% endif %}
+      <p>{{ post[6] }}</p>
+    </div>
+    <hr>
+  {% else %}
+    <p>まだ送った曲はありません</p>
+  {% endfor %}
+</body>
+</html>
