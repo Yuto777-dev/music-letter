@@ -4,24 +4,200 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>音楽リスト</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@200;300;400&family=IBM+Plex+Mono:wght@300;400&display=swap">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #FFFFFF;
+      color: #111111;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-weight: 300;
+    }
+    a { color: #111111; }
+    a:hover { color: #444444; }
+    .mono { font-family: 'IBM Plex Mono', monospace; }
+
+    .page {
+      max-width: 430px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: 36px 24px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .back {
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+    }
+    .header-title { font-size: 15px; font-weight: 400; letter-spacing: 0.06em; }
+    .header-space { width: 44px; }
+
+    .tabs {
+      display: flex;
+      gap: 24px;
+      border-bottom: 1px solid #E2E2E2;
+    }
+    .tab {
+      min-height: 44px;
+      margin-bottom: -1px;
+      padding: 0 0 10px;
+      border: 0;
+      border-bottom: 1px solid transparent;
+      background: none;
+      color: #6E6E6E;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 300;
+      cursor: pointer;
+    }
+    .tab[aria-selected="true"] {
+      border-bottom-color: #111111;
+      color: #111111;
+      font-weight: 400;
+    }
+    .tab:focus-visible { outline: 2px solid #111111; outline-offset: 2px; }
+
+    .empty { margin: 0; font-size: 13px; color: #6E6E6E; }
+
+    .song {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      padding: 16px 0;
+      border-bottom: 1px solid #EFEFEF;
+    }
+    .icon-box {
+      flex-shrink: 0;
+      width: 56px;
+      height: 56px;
+      border-radius: 10px;
+      background: #EDEDED;
+      color: #9A9A9A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .song-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+    .song-title {
+      font-size: 15px;
+      font-weight: 400;
+      overflow-wrap: anywhere;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1px;
+    }
+    .song-artist { font-size: 13px; color: #6E6E6E; overflow-wrap: anywhere; }
+    .song-message { margin-top: 6px; font-size: 13px; overflow-wrap: anywhere; }
+    .song-side {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      padding-top: 3px;
+    }
+    .song-date { font-size: 11px; color: #6E6E6E; }
+    .status { font-size: 11px; color: #6E6E6E; }
+    .status-delivering { color: #111111; font-weight: 400; }
+  </style>
 </head>
 <body>
-  <h1>音楽リスト</h1>
-  <p><a href="/">ホームへ戻る</a></p>
+  <div class="page">
+    <header class="header">
+      <a class="back" href="/" aria-label="ホームへ戻る">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+      </a>
+      <span class="header-title">音楽リスト</span>
+      <span class="header-space"></span>
+    </header>
 
-  <h2>送った曲</h2>
-  {% for post in posts %}
-    <div>
-      <p>{{ post[2] }} / {{ post[3] }}</p>
-      <p>{{ post[5] }}</p>
-      {% if post[4].startswith("https://") %}
-        <p><a href="{{ post[4] }}" rel="noopener noreferrer" target="_blank">聴く</a></p>
-      {% endif %}
-      <p>{{ post[6] }}</p>
+    <div class="tabs" role="tablist" aria-label="曲の種類">
+      <button class="tab" type="button" role="tab" id="tab-receive" aria-controls="panel-receive" aria-selected="true">届いた曲</button>
+      <button class="tab" type="button" role="tab" id="tab-send" aria-controls="panel-send" aria-selected="false">送った曲</button>
     </div>
-    <hr>
-  {% else %}
-    <p>まだ送った曲はありません</p>
-  {% endfor %}
+
+    <section id="panel-receive" role="tabpanel" aria-labelledby="tab-receive">
+      {% for post in receive_posts %}
+        <div class="song">
+          <div class="icon-box">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="17" cy="16" r="3"></circle></svg>
+          </div>
+          <div class="song-text">
+            {% if post[4].startswith("https://") %}
+              <a class="song-title" href="{{ post[4] }}" rel="noopener noreferrer" target="_blank">{{ post[2] }}</a>
+            {% else %}
+              <span class="song-title">{{ post[2] }}</span>
+            {% endif %}
+            <span class="song-artist">{{ post[3] }}</span>
+            <span class="song-message">「{{ post[5] }}」</span>
+          </div>
+          <div class="song-side">
+            <span class="song-date mono">{{ post[6][5:10].replace('-', '.') }}</span>
+          </div>
+        </div>
+      {% else %}
+        <p class="empty">まだ届いた曲はありません</p>
+      {% endfor %}
+    </section>
+
+    <section id="panel-send" role="tabpanel" aria-labelledby="tab-send" hidden>
+      {% for post in send_posts %}
+        <div class="song">
+          <div class="icon-box">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="17" cy="16" r="3"></circle></svg>
+          </div>
+          <div class="song-text">
+            {% if post[4].startswith("https://") %}
+              <a class="song-title" href="{{ post[4] }}" rel="noopener noreferrer" target="_blank">{{ post[2] }}</a>
+            {% else %}
+              <span class="song-title">{{ post[2] }}</span>
+            {% endif %}
+            <span class="song-artist">{{ post[3] }}</span>
+            <span class="song-message">「{{ post[5] }}」</span>
+          </div>
+          <div class="song-side">
+            <span class="song-date mono">{{ post[6][5:10].replace('-', '.') }}</span>
+            {% if approved_at %}
+              {% if post[6] <= approved_at %}
+                <span class="status">配達完了</span>
+              {% else %}
+                <span class="status status-delivering">配達中</span>
+              {% endif %}
+            {% endif %}
+          </div>
+        </div>
+      {% else %}
+        <p class="empty">まだ送った曲はありません</p>
+      {% endfor %}
+    </section>
+  </div>
+
+  <script>
+    // タブを押したら、対応する一覧だけを表示する
+    const tabs = document.querySelectorAll('[role="tab"]');
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        tabs.forEach((other) => {
+          const selected = other === tab;
+          other.setAttribute("aria-selected", selected);
+          document.getElementById(other.getAttribute("aria-controls")).hidden = !selected;
+        });
+      });
+    });
+  </script>
 </body>
 </html>

@@ -71,8 +71,13 @@ def hello(request: Request):
     conn = sqlite3.connect('posts.db')
     rows = conn.execute("SELECT * FROM posts WHERE posted_at <= ? AND user_id <> ?",(approved_at,user_id)).fetchall()
     username = conn.execute("SELECT name FROM users WHERE id = ?",(user_id,)).fetchone()[0]
+    incoming = conn.execute("""
+    SELECT posts.posted_at, users.name
+    FROM posts JOIN users ON posts.user_id = users.id
+    WHERE posts.posted_at > ? AND posts.user_id <> ?
+    """, (approved_at, user_id)).fetchall()
     conn.close()
-    return templates.TemplateResponse(request,"index.html",{"posts": rows, "user": user_id ,"username": username}) 
+    return templates.TemplateResponse(request,"index.html",{"posts": rows, "user": user_id ,"username": username, "incoming": incoming}) 
 
 @app.post("/posts", response_class=HTMLResponse)
 def create_post(request: Request,
@@ -137,8 +142,10 @@ def music_list(request: Request):
     user_id = get_user_id(request)
     if user_id is None:
         return RedirectResponse(url="/login", status_code=303)
+    approved_at = str(datetime.now() - timedelta(days=1))
     conn = sqlite3.connect("posts.db")
-    rows = conn.execute("SELECT * FROM posts WHERE user_id = ? ORDER BY posted_at DESC",(user_id,)).fetchall()
+    send_rows = conn.execute("SELECT * FROM posts WHERE user_id = ? ORDER BY posted_at DESC",(user_id,)).fetchall()
+    receive_rows = conn.execute("SELECT * FROM posts WHERE posted_at <= ? and user_id <> ? ORDER BY posted_at DESC",(approved_at,user_id)).fetchall()
     conn.close()
-    return templates.TemplateResponse(request,"list.html",{"posts": rows, "user": user_id})
+    return templates.TemplateResponse(request,"list.html",{"send_posts": send_rows, "user": user_id, "receive_posts": receive_rows})
     

@@ -231,7 +231,7 @@
           </div>
           <div class="incoming-text">
             <span class="countdown mono" data-posted-at="{{ item[0] }}">--:--:--</span>
-            <span class="incoming-note">相手から · {{ item[0][5:10].replace('-', '.') }} {{ item[0][11:16] }} 投函</span>
+            <span class="incoming-note">{{ item[1] }} から · {{ item[0][5:10].replace('-', '.') }} {{ item[0][11:16] }} 投函</span>
           </div>
         </div>
       {% else %}
