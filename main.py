@@ -10,6 +10,7 @@ INVITE_CODE = os.environ.get("INVITE_CODE")
 app = FastAPI()
 templates = Jinja2Templates(directory="templates")
 
+
 conn = sqlite3.connect('posts.db')
 conn.execute("""
 CREATE TABLE IF NOT EXISTS posts (
@@ -19,7 +20,8 @@ CREATE TABLE IF NOT EXISTS posts (
     artist TEXT NOT NULL,
     url TEXT NOT NULL,
     message TEXT NOT NULL,
-    posted_at TEXT NOT NULL
+    posted_at TEXT NOT NULL,
+    recipient_id INTEGER NOT NULL
 );
 """)
 conn.execute("""
@@ -116,7 +118,7 @@ def login(request: Request, name: str = Form(), password: str = Form()):
             conn.close()
             res = RedirectResponse(url="/", status_code=303)
             res.set_cookie(key="session_id",value= session_id,httponly=True, max_age=30*24*60*60)  # クッキーの有効期限を30日間に設定
-            return res #仮
+            return res 
     return templates.TemplateResponse(request, "login.html", {"error":"パスワードまたはユーザーネームが違います｡"}) #仮 
 
 @app.post("/logout", response_class=HTMLResponse)
