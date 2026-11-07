@@ -39,7 +39,15 @@ CREATE TABLE IF NOT EXISTS sessions (
     expires_at TEXT NOT NULL
 );
 """)
-#以下開発用accountの登録
+conn.execute("""
+CREATE TABLE IF NOT EXISTS friendships(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    requester_id INTEGER NOT NULL,
+    addressee_id INTEGER NOT NULL,
+    status TEXT NOT NULL,
+    UNIQUE(requester_id,addressee_id)
+);
+""")
 def hash_password(password: str, salt: str) -> str:
     return hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), 100000).hex()
 
