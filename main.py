@@ -5,6 +5,8 @@ import sqlite3
 from datetime import datetime, timedelta
 import secrets
 import hashlib
+import os
+INVITE_CODE = os.environ.get("INVITE_CODE")
 app = FastAPI()
 templates = Jinja2Templates(directory="templates")
 
@@ -38,15 +40,6 @@ CREATE TABLE IF NOT EXISTS sessions (
 #以下開発用accountの登録
 def hash_password(password: str, salt: str) -> str:
     return hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), 100000).hex()
-
-salt1 = secrets.token_hex(16)
-password_hash1 = hash_password("orehauser1", salt1)
-salt2 = secrets.token_hex(16)
-password_hash2 = hash_password("watasihauser2", salt2)
-
-conn.execute("""
-  INSERT OR IGNORE INTO users (id, name, password_hash, salt) VALUES (1, 'user1', ?, ?), (2, 'user2', ?, ?);
-""",(password_hash1,salt1,password_hash2,salt2))
 
 conn.commit()
 conn.close()
@@ -148,4 +141,20 @@ def music_list(request: Request):
     receive_rows = conn.execute("SELECT * FROM posts WHERE posted_at <= ? and user_id <> ? ORDER BY posted_at DESC",(approved_at,user_id)).fetchall()
     conn.close()
     return templates.TemplateResponse(request,"list.html",{"send_posts": send_rows, "user": user_id, "receive_posts": receive_rows, "approved_at": approved_at})
-    
+
+@app.get("/signup", response_class=HTMLResponse)
+def signup_form(request: Request):
+    return templates.TemplateResponse(request, "signup.html", {})
+@app.post("/signup", response_class=HTMLResponse)
+def signup(request: Request, name: str = Form(), password: str = Form(), password_confirm: str = Form(), invite_code: str = Form()):
+    if INVITE_CODE is None or invite_code != INVITE_CODE:
+        return templates.TemplateResponse(request, "signup.html", {"error": "招待コードが違います｡","name": name})
+    if len(password) < 8 or password_confirm != password:
+        return templates.TemplateResponse(request, "signup.html", {"error": "文字数が8文字未満もしくは確認用パスワードと一致しません｡","name": name})
+    salt = secrets.token_hex(16)
+    password_hash = hash_password(password,salt)
+    conn = sqlite3.connect("posts.db")
+    conn.execute("INSERT INTO users (name, password_hash, salt) VALUES (?, ?, ?)",(name, password_hash, salt))
+    conn.commit()
+    conn.close()
+    return RedirectResponse(url="/login", status_code=303)
