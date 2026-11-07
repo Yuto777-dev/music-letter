@@ -154,7 +154,11 @@ def signup(request: Request, name: str = Form(), password: str = Form(), passwor
     salt = secrets.token_hex(16)
     password_hash = hash_password(password,salt)
     conn = sqlite3.connect("posts.db")
-    conn.execute("INSERT INTO users (name, password_hash, salt) VALUES (?, ?, ?)",(name, password_hash, salt))
+    try:
+        conn.execute("INSERT INTO users (name, password_hash, salt) VALUES (?, ?, ?)",(name, password_hash, salt))
+    except sqlite3.IntegrityError:
+        conn.close()
+        return templates.TemplateResponse(request, "signup.html", {"error": "既に使用済みのユーザーネームです､他のユーザーネームをお試しください｡","name":name})
     conn.commit()
     conn.close()
     return RedirectResponse(url="/login", status_code=303)
