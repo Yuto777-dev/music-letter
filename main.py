@@ -172,3 +172,28 @@ def signup(request: Request, name: str = Form(), password: str = Form(), passwor
     conn.commit()
     conn.close()
     return RedirectResponse(url="/login", status_code=303)
+
+@app.get("/friends", response_class=HTMLResponse)
+def friends_list(request: Request):
+    user_id = get_user_id(request)
+    if user_id is None:
+        return RedirectResponse(url="/login", status_code=303)
+    return templates.TemplateResponse(request, "friends.html", {})
+
+@app.post("/friends/request", response_class=HTMLResponse)
+def frinds_request(request: Request,
+                   name: str = Form(),
+                   ): 
+    user_id = get_user_id(request)
+    if user_id is None:
+        return RedirectResponse(url="/login", status_code=303)
+    conn = sqlite3.connect("posts.db")
+
+    addressee_id = conn.execute("SELECT id FROM users WHERE name = ?",(name,)).fetchone()
+    if addressee_id is None:
+        conn.close()
+        return templates.TemplateResponse(request, "friends.html", {"error": "存在しないユーザーです｡","name":name})
+    conn.execute("INSERT INTO friendships (requester_id,addressee_id,status) VALUES (?, ?, 'pending')",(user_id,addressee_id[0]))
+    conn.commit()
+    conn.close()
+    return RedirectResponse(url="/", status_code=303)
