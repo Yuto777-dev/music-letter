@@ -193,6 +193,13 @@ def frinds_request(request: Request,
     if addressee_id is None or addressee_id[0] == user_id:
         conn.close()
         return templates.TemplateResponse(request, "friends.html", {"error": "存在しないユーザーまたは自分です｡","name":name})
+    
+    friendships_id= conn.execute("SELECT id FROM friendships WHERE requester_id = ? AND addressee_id = ?",(addressee_id[0],user_id)).fetchone()
+    if friendships_id is not None:
+        conn.execute("UPDATE friendships SET status = 'accepted' WHERE id = ?",(friendships_id[0],))
+        conn.commit()
+        conn.close()
+        return RedirectResponse(url="/", status_code=303)
     try:
         conn.execute("INSERT INTO friendships (requester_id,addressee_id,status) VALUES (?, ?, 'pending')",(user_id,addressee_id[0]))
         conn.commit()
