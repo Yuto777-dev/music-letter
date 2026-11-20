@@ -190,10 +190,14 @@ def frinds_request(request: Request,
     conn = sqlite3.connect("posts.db")
 
     addressee_id = conn.execute("SELECT id FROM users WHERE name = ?",(name,)).fetchone()
-    if addressee_id is None:
+    if addressee_id is None or addressee_id[0] == user_id:
         conn.close()
-        return templates.TemplateResponse(request, "friends.html", {"error": "存在しないユーザーです｡","name":name})
-    conn.execute("INSERT INTO friendships (requester_id,addressee_id,status) VALUES (?, ?, 'pending')",(user_id,addressee_id[0]))
-    conn.commit()
-    conn.close()
-    return RedirectResponse(url="/", status_code=303)
+        return templates.TemplateResponse(request, "friends.html", {"error": "存在しないユーザーまたは自分です｡","name":name})
+    try:
+        conn.execute("INSERT INTO friendships (requester_id,addressee_id,status) VALUES (?, ?, 'pending')",(user_id,addressee_id[0]))
+        conn.commit()
+        conn.close()
+        return RedirectResponse(url="/", status_code=303)
+    except sqlite3.IntegrityError:
+        conn.close()
+        return templates.TemplateResponse(request, "friends.html", {"error": "既に申請済みです｡","name":name})
