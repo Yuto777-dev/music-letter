@@ -178,7 +178,12 @@ def friends_list(request: Request):
     user_id = get_user_id(request)
     if user_id is None:
         return RedirectResponse(url="/login", status_code=303)
-    return templates.TemplateResponse(request, "friends.html", {})
+
+    conn = sqlite3.connect("posts.db")
+    friends = conn.execute("SELECT name FROM users JOIN friendships ON users.id = friendships.requester_id WHERE addressee_id = ? AND status = 'pending'",(user_id,)).fetchall()
+    conn.close()
+
+    return templates.TemplateResponse(request, "friends.html", {"friends":friends})
 
 @app.post("/friends/request", response_class=HTMLResponse)
 def frinds_request(request: Request,
