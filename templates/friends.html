@@ -112,7 +112,26 @@
       padding: 14px 0;
       border-bottom: 1px solid #E2E2E2;
       font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
+    .request-item form { margin: 0; }
+    .accept {
+      height: 36px;
+      padding: 0 16px;
+      border: 1px solid #111111;
+      border-radius: 999px;
+      background: #FFFFFF;
+      color: #111111;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 400;
+      cursor: pointer;
+    }
+    .accept:hover { background: #111111; color: #FFFFFF; }
+    .accept:focus-visible { outline: 2px solid #111111; outline-offset: 3px; }
     .empty { margin: 0; font-size: 13px; color: #6E6E6E; }
   </style>
 </head>
@@ -145,7 +164,13 @@
       {% if friends %}
         <ul class="request-list">
           {% for friend in friends %}
-            <li class="request-item">{{ friend[0] }}</li>
+            <li class="request-item">
+              <span>{{ friend[0] }}</span>
+              <form action="/friends/accept" method="post">
+                <input type="hidden" name="friendship_id" value="{{ friend[1] }}">
+                <button class="accept" type="submit">承認</button>
+              </form>
+            </li>
           {% endfor %}
         </ul>
       {% else %}

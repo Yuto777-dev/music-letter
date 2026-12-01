@@ -180,7 +180,8 @@ def friends_list(request: Request):
         return RedirectResponse(url="/login", status_code=303)
 
     conn = sqlite3.connect("posts.db")
-    friends = conn.execute("SELECT name FROM users JOIN friendships ON users.id = friendships.requester_id WHERE addressee_id = ? AND status = 'pending'",(user_id,)).fetchall()
+    friends = conn.execute("SELECT users.name,friendships.id FROM users JOIN friendships ON users.id = friendships.requester_id WHERE addressee_id = ? AND status = 'pending'",(user_id,)).fetchall()
+    
     conn.close()
 
     return templates.TemplateResponse(request, "friends.html", {"friends":friends})
@@ -213,3 +214,15 @@ def frinds_request(request: Request,
     except sqlite3.IntegrityError:
         conn.close()
         return templates.TemplateResponse(request, "friends.html", {"error": "既に申請済みです｡","name":name})
+
+@app.post("/friends/accept", response_class=HTMLResponse)
+def friends_accept(request: Request,
+                   friendship_id: str = Form(),):
+    user_id = get_user_id(request)
+    if user_id is None:
+        return RedirectResponse(url="/login", status_code=303)
+    conn = sqlite3.connect("posts.db")
+    conn.execute("UPDATE friendships SET status = 'accepted' WHERE id = ? AND addressee_id = ?",(friendship_id,user_id))#user_idも比べるのはfriedship_idだけではフロント側で改ざんされる可能性があるから
+    conn.commit()
+    conn.close()
+    return RedirectResponse(url="/friends", status_code=303 )
