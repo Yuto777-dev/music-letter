@@ -177,6 +177,21 @@
         <p class="empty">届いた申請はありません</p>
       {% endif %}
     </section>
+
+    <section class="section" aria-labelledby="friends-label">
+      <h2 class="section-label" id="friends-label">友だち</h2>
+      {% if myfriends %}
+        <ul class="request-list">
+          {% for myfriend in myfriends %}
+            <li class="request-item">
+              <span>{{ myfriend[0] }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="empty">まだ友だちはいません</p>
+      {% endif %}
+    </section>
   </main>
 </body>
 </html>
