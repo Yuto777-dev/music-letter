@@ -180,9 +180,14 @@
 
     <section class="section" aria-labelledby="friends-label">
       <h2 class="section-label" id="friends-label">友だち</h2>
-      {% if myfriends %}
+      {% if myfriends or sent_request_friend_ids %}
         <ul class="request-list">
           {% for myfriend in myfriends %}
+            <li class="request-item">
+              <span>{{ myfriend[0] }}</span>
+            </li>
+          {% endfor %}
+          {% for myfriend in sent_request_friend_ids %}
             <li class="request-item">
               <span>{{ myfriend[0] }}</span>
             </li>

@@ -182,10 +182,10 @@ def friends_list(request: Request):
     conn = sqlite3.connect("posts.db")
     friends = conn.execute("SELECT users.name,friendships.id FROM users JOIN friendships ON users.id = friendships.requester_id WHERE addressee_id = ? AND status = 'pending'",(user_id,)).fetchall()
     myfriends = conn.execute("SELECT users.name,friendships.id FROM users JOIN friendships ON users.id = friendships.requester_id WHERE addressee_id = ? AND status = 'accepted'",(user_id,)).fetchall()
-    
+    sent_request_friend_ids = conn.execute("SELECT users.name,friendships.id FROM users JOIN friendships ON users.id = friendships.addressee_id WHERE requester_id = ? AND status = 'accepted'",(user_id,)).fetchall()
     conn.close()
 
-    return templates.TemplateResponse(request, "friends.html", {"friends":friends,"myfriends":myfriends})
+    return templates.TemplateResponse(request, "friends.html", {"friends":friends,"myfriends":myfriends,"sent_request_friend_ids":sent_request_friend_ids})
 
 @app.post("/friends/request", response_class=HTMLResponse)
 def frinds_request(request: Request,
