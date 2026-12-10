@@ -147,15 +147,15 @@
       <div class="header-right">
         <a class="header-link" href="/friends">友だち</a>
         <a class="header-link" href="/list">音楽リスト</a>
-        {% if username %}
-          <span class="current-user" title="{{ username }} でログイン中">{{ username }}</span>
+        {% if user_name %}
+          <span class="current-user" title="{{ user_name }} でログイン中">{{ user_name }}</span>
         {% endif %}
       </div>
     </header>
 
     <section class="section">
       <h2 class="section-title">配達中</h2>
-      {% for item in incoming %}
+      {% for item in incoming_posts %}
         <div class="incoming">
           <canvas class="lane" data-posted-at="{{ item[0] }}" aria-label="手紙を持った伝書鳩が、届け先に向かって飛んでいる"></canvas>
           <span class="incoming-note"><b>{{ item[1] }}</b> から · {{ item[0][5:10].replace('-', '.') }} {{ item[0][11:16] }} 投函</span>
@@ -168,7 +168,7 @@
 
     <section class="section">
       <h2 class="section-title">届いた曲</h2>
-      {% for post in posts %}
+      {% for post in receive_posts %}
         <div class="song" data-posted-at="{{ post[6] }}">
           <span class="song-date">{{ post[6][5:10].replace('-', '.') }} 投函</span>
           {% if post[4].startswith("https://") %}

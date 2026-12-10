@@ -57,30 +57,32 @@ conn.close()
 def get_user_id(request:Request):
     session_id = request.cookies.get("session_id")
     conn = sqlite3.connect('posts.db')
-    user_id = conn.execute("""SELECT user_id FROM sessions 
+    row = conn.execute("""SELECT user_id FROM sessions 
                               WHERE session_id=? and expires_at > ? """,(session_id,str(datetime.now()))).fetchone()
     conn.close()
-    if user_id is not None:
-        user_id = user_id[0]
+    if row is not None:
+        user_id = row[0]
+    else:
+        return None
     return user_id
 
 @app.get("/", response_class=HTMLResponse)
-def hello(request: Request):
+def home_page(request: Request):
     user_id = get_user_id(request)
     if user_id is None:
         return RedirectResponse(url="/login", status_code=303)
 
-    approved_at = str(datetime.now() - timedelta(days=1))
+    delivery_cutoff = str(datetime.now() - timedelta(days=1))
     conn = sqlite3.connect('posts.db')
-    rows = conn.execute("SELECT * FROM posts WHERE posted_at <= ? AND user_id <> ? ORDER BY posted_at DESC",(approved_at,user_id)).fetchall()
-    username = conn.execute("SELECT name FROM users WHERE id = ?",(user_id,)).fetchone()[0]
-    incoming = conn.execute("""
+    receive_posts = conn.execute("SELECT * FROM posts WHERE posted_at <= ? AND user_id <> ? ORDER BY posted_at DESC",(delivery_cutoff,user_id)).fetchall()
+    user_name = conn.execute("SELECT name FROM users WHERE id = ?",(user_id,)).fetchone()[0]
+    incoming_posts = conn.execute("""
     SELECT posts.posted_at, users.name
     FROM posts JOIN users ON posts.user_id = users.id
     WHERE posts.posted_at > ? AND posts.user_id <> ?
-    """, (approved_at, user_id)).fetchall()
+    """, (delivery_cutoff, user_id)).fetchall()
     conn.close()
-    return templates.TemplateResponse(request,"index.html",{"posts": rows, "user": user_id ,"username": username, "incoming": incoming}) 
+    return templates.TemplateResponse(request,"index.html",{"receive_posts": receive_posts, "user_id": user_id ,"user_name": user_name, "incoming_posts": incoming_posts}) 
 
 @app.post("/posts", response_class=HTMLResponse)
 def create_post(request: Request,
@@ -115,18 +117,18 @@ def login(request: Request, name: str = Form(), password: str = Form()):
     row = conn.execute("SELECT id,password_hash,salt FROM users WHERE name = ?",(name,)).fetchone()
     conn.close()
     if row is not None :#row != Noneの方が俺は直感的だけどこっちがお作法らしい､いずれ慣れて!=が違和感になるのかも
-        id,password_hash,salt = row
+        user_id,password_hash,salt = row
 
         if password_hash == hash_password(password,salt):
             session_id = secrets.token_hex(16)
             expires_at = str(datetime.now() + timedelta(days=30))  # セッションの有効期限
             conn = sqlite3.connect('posts.db')
-            conn.execute("INSERT INTO sessions (session_id, user_id,expires_at) VALUES (?, ?, ?)",(session_id,id,expires_at))
+            conn.execute("INSERT INTO sessions (session_id, user_id,expires_at) VALUES (?, ?, ?)",(session_id,user_id,expires_at))
             conn.commit()
             conn.close()
-            res = RedirectResponse(url="/", status_code=303)
-            res.set_cookie(key="session_id",value= session_id,httponly=True, max_age=30*24*60*60)  # クッキーの有効期限を30日間に設定
-            return res 
+            response = RedirectResponse(url="/", status_code=303)#ここまで読んだ2026/12/10 18:37
+            response.set_cookie(key="session_id",value= session_id,httponly=True, max_age=30*24*60*60)  # クッキーの有効期限を30日間に設定
+            return response 
     return templates.TemplateResponse(request, "login.html", {"error":"パスワードまたはユーザーネームが違います｡"}) #仮 
 
 @app.post("/logout", response_class=HTMLResponse)
@@ -136,21 +138,21 @@ def logout(request:Request):
     conn.execute("DELETE FROM sessions WHERE session_id = ?",(session_id,))
     conn.commit()
     conn.close()
-    res = RedirectResponse(url="/login", status_code=303)
-    res.delete_cookie("session_id")
-    return res
+    response = RedirectResponse(url="/login", status_code=303)
+    response.delete_cookie("session_id")
+    return response
 
 @app.get("/list", response_class=HTMLResponse)
 def music_list(request: Request):
     user_id = get_user_id(request)
     if user_id is None:
         return RedirectResponse(url="/login", status_code=303)
-    approved_at = str(datetime.now() - timedelta(days=1))
+    delivery_cutoff = str(datetime.now() - timedelta(days=1))
     conn = sqlite3.connect("posts.db")
-    send_rows = conn.execute("SELECT * FROM posts WHERE user_id = ? ORDER BY posted_at DESC",(user_id,)).fetchall()
-    receive_rows = conn.execute("SELECT * FROM posts WHERE posted_at <= ? and user_id <> ? ORDER BY posted_at DESC",(approved_at,user_id)).fetchall()
+    send_posts = conn.execute("SELECT * FROM posts WHERE user_id = ? ORDER BY posted_at DESC",(user_id,)).fetchall()
+    receive_posts = conn.execute("SELECT * FROM posts WHERE posted_at <= ? and user_id <> ? ORDER BY posted_at DESC",(delivery_cutoff,user_id)).fetchall()
     conn.close()
-    return templates.TemplateResponse(request,"list.html",{"send_posts": send_rows, "user": user_id, "receive_posts": receive_rows, "approved_at": approved_at})
+    return templates.TemplateResponse(request,"list.html",{"send_posts": send_posts, "user_id": user_id, "receive_posts": receive_posts, "delivery_cutoff": delivery_cutoff})
 
 @app.get("/signup", response_class=HTMLResponse)
 def signup_form(request: Request):
@@ -162,7 +164,7 @@ def signup(request: Request, name: str = Form(), password: str = Form(), passwor
     if len(password) < 8 or password_confirm != password:
         return templates.TemplateResponse(request, "signup.html", {"error": "文字数が8文字未満もしくは確認用パスワードと一致しません｡","name": name})
     salt = secrets.token_hex(16)
-    password_hash = hash_password(password,salt)
+    password_hash = hash_password(password,salt)#ホントはhashed_passwordに直したいけどDBがpassword_hashにしちゃった､､､
     conn = sqlite3.connect("posts.db")
     try:
         conn.execute("INSERT INTO users (name, password_hash, salt) VALUES (?, ?, ?)",(name, password_hash, salt))
@@ -180,15 +182,16 @@ def friends_list(request: Request):
         return RedirectResponse(url="/login", status_code=303)
 
     conn = sqlite3.connect("posts.db")
-    friends = conn.execute("SELECT users.name,friendships.id FROM users JOIN friendships ON users.id = friendships.requester_id WHERE addressee_id = ? AND status = 'pending'",(user_id,)).fetchall()
-    myfriends = conn.execute("SELECT users.name,friendships.id FROM users JOIN friendships ON users.id = friendships.requester_id WHERE addressee_id = ? AND status = 'accepted'",(user_id,)).fetchall()
-    sent_request_friend_ids = conn.execute("SELECT users.name,friendships.id FROM users JOIN friendships ON users.id = friendships.addressee_id WHERE requester_id = ? AND status = 'accepted'",(user_id,)).fetchall()
+    received_friend_requests = conn.execute("SELECT users.name,friendships.id FROM users JOIN friendships ON users.id = friendships.requester_id WHERE addressee_id = ? AND status = 'pending'",(user_id,)).fetchall()
+    my_friends = (conn.execute("SELECT users.name,friendships.id FROM users JOIN friendships ON users.id = friendships.requester_id WHERE addressee_id = ? AND status = 'accepted'",(user_id,)).fetchall() +
+                 conn.execute("SELECT users.name,friendships.id FROM users JOIN friendships ON users.id = friendships.addressee_id WHERE requester_id = ? AND status = 'accepted'",(user_id,)).fetchall())
+
     conn.close()
 
-    return templates.TemplateResponse(request, "friends.html", {"friends":friends,"myfriends":myfriends,"sent_request_friend_ids":sent_request_friend_ids})
+    return templates.TemplateResponse(request, "friends.html", {"received_friend_requests":received_friend_requests,"my_friends":my_friends})
 
 @app.post("/friends/request", response_class=HTMLResponse)
-def frinds_request(request: Request,
+def friends_request(request: Request,
                    name: str = Form(),
                    ): 
     user_id = get_user_id(request)

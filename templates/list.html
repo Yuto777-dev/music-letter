@@ -171,8 +171,8 @@
           </div>
           <div class="song-side">
             <span class="song-date mono">{{ post[6][5:10].replace('-', '.') }}</span>
-            {% if approved_at %}
-              {% if post[6] <= approved_at %}
+            {% if delivery_cutoff %}
+              {% if post[6] <= delivery_cutoff %}
                 <span class="status">配達完了</span>
               {% else %}
                 <span class="status status-delivering">配達中</span>
