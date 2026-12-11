@@ -205,7 +205,7 @@ def friends_request(request: Request,
         return templates.TemplateResponse(request, "friends.html", {"error": "存在しないユーザーです｡","name":name})
     
     addressee_id = row[0]
-    if  addressee_id == user_id:
+    if addressee_id == user_id:
         conn.close()
         return templates.TemplateResponse(request, "friends.html", {"error": "自分に申請はできません｡","name":name})
     
@@ -227,12 +227,12 @@ def friends_request(request: Request,
 
 @app.post("/friends/accept", response_class=HTMLResponse)
 def friends_accept(request: Request,
-                   friendship_id: str = Form(),):
+                   friendships_id: str = Form(),):
     user_id = get_user_id(request)
     if user_id is None:
         return RedirectResponse(url="/login", status_code=303)
     conn = sqlite3.connect("posts.db")
-    conn.execute("UPDATE friendships SET status = 'accepted' WHERE id = ? AND addressee_id = ?",(friendship_id,user_id))#user_idも比べるのはfriedship_idだけではフロント側で改ざんされる可能性があるから
+    conn.execute("UPDATE friendships SET status = 'accepted' WHERE id = ? AND addressee_id = ?",(friendships_id,user_id))#user_idも比べるのはfriedship_idだけではフロント側で改ざんされる可能性があるから
     conn.commit()
     conn.close()
     return RedirectResponse(url="/friends", status_code=303 )
