@@ -126,7 +126,7 @@ def login(request: Request, name: str = Form(), password: str = Form()):
             conn.execute("INSERT INTO sessions (session_id, user_id,expires_at) VALUES (?, ?, ?)",(session_id,user_id,expires_at))
             conn.commit()
             conn.close()
-            response = RedirectResponse(url="/", status_code=303)#ここまで読んだ2026/12/10 18:37
+            response = RedirectResponse(url="/", status_code=303)
             response.set_cookie(key="session_id",value= session_id,httponly=True, max_age=30*24*60*60)  # クッキーの有効期限を30日間に設定
             return response 
     return templates.TemplateResponse(request, "login.html", {"error":"パスワードまたはユーザーネームが違います｡"}) #仮 
@@ -199,19 +199,25 @@ def friends_request(request: Request,
         return RedirectResponse(url="/login", status_code=303)
     conn = sqlite3.connect("posts.db")
 
-    addressee_id = conn.execute("SELECT id FROM users WHERE name = ?",(name,)).fetchone()
-    if addressee_id is None or addressee_id[0] == user_id:
+    row = conn.execute("SELECT id FROM users WHERE name = ?",(name,)).fetchone()
+    if row is None:
         conn.close()
-        return templates.TemplateResponse(request, "friends.html", {"error": "存在しないユーザーまたは自分です｡","name":name})
+        return templates.TemplateResponse(request, "friends.html", {"error": "存在しないユーザーです｡","name":name})
     
-    friendships_id= conn.execute("SELECT id FROM friendships WHERE requester_id = ? AND addressee_id = ?",(addressee_id[0],user_id)).fetchone()
-    if friendships_id is not None:
-        conn.execute("UPDATE friendships SET status = 'accepted' WHERE id = ?",(friendships_id[0],))
+    addressee_id = row[0]
+    if  addressee_id == user_id:
+        conn.close()
+        return templates.TemplateResponse(request, "friends.html", {"error": "自分に申請はできません｡","name":name})
+    
+    row = conn.execute("SELECT id FROM friendships WHERE requester_id = ? AND addressee_id = ?",(addressee_id,user_id)).fetchone()
+    if row is not None:
+        friendships_id = row[0]
+        conn.execute("UPDATE friendships SET status = 'accepted' WHERE id = ?",(friendships_id,))
         conn.commit()
         conn.close()
         return RedirectResponse(url="/", status_code=303)
     try:
-        conn.execute("INSERT INTO friendships (requester_id,addressee_id,status) VALUES (?, ?, 'pending')",(user_id,addressee_id[0]))
+        conn.execute("INSERT INTO friendships (requester_id,addressee_id,status) VALUES (?, ?, 'pending')",(user_id,addressee_id))
         conn.commit()
         conn.close()
         return RedirectResponse(url="/", status_code=303)
