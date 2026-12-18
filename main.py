@@ -236,3 +236,24 @@ def friends_accept(request: Request,
     conn.commit()
     conn.close()
     return RedirectResponse(url="/friends", status_code=303 )
+
+@app.get("/api/posts")
+def api_posts_list(request: Request):
+    conn = sqlite3.connect("posts.db")
+    rows = conn.execute("SELECT * FROM posts").fetchall()
+    conn.commit()
+    conn.close() 
+    posts = []
+    for row in rows:
+        posts.append({
+                    "id": row[0],
+                    "user_id": row[1],
+                    "title": row[2],
+                    "artist": row[3],
+                    "url": row[4],
+                    "message": row[5],
+                    "posted_at": row[6],
+                    "recipient_id": row[7],
+                    })
+    return posts
+                        
