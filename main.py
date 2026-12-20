@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 import secrets
 import hashlib
 import os
+from pydantic import BaseModel
 INVITE_CODE = os.environ.get("INVITE_CODE")
 app = FastAPI()
 templates = Jinja2Templates(directory="templates")
@@ -256,4 +257,12 @@ def api_posts_list(request: Request):
                     "recipient_id": row[7],
                     })
     return posts
-                        
+
+class PostCreate(BaseModel):
+    title: str
+    artist: str
+    url: str
+    message: str
+@app.post("/api/posts")
+def api_receive_posts(post: PostCreate):
+    return post
