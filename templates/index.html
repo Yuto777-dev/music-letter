@@ -14,6 +14,9 @@
       --ink: #111111;
       --sub: #6E6E6E;
       --line: #E2E2E2;
+      --paper: #F1EBDD;
+      --accent: #B45A5A;   /* 差し色：やさしめの封蝋の赤 */
+      --accent-dark: #9A4848;
       --pix: 'DotGothic16', 'Hiragino Sans', monospace;
     }
     * { box-sizing: border-box; }
@@ -25,34 +28,92 @@
       -webkit-font-smoothing: none;
     }
     a { color: var(--ink); }
-    a:hover { color: #444444; }
+    a:hover { color: var(--accent); }
     canvas, img { image-rendering: pixelated; image-rendering: crisp-edges; }
+    .pix { display: block; flex-shrink: 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
     .page {
       max-width: 430px;
       min-height: 100vh;
       min-height: 100dvh;
       margin: 0 auto;
-      padding: 40px 20px 32px;
+      padding: 32px 20px;
       display: flex;
       flex-direction: column;
-      gap: 36px;
+      gap: 32px;
+    }
+    .section-title { margin: 0 0 14px; font-size: 13px; font-weight: 400; color: var(--sub); letter-spacing: 0.1em; }
+    .empty { margin: 0; font-size: 13px; color: var(--sub); }
+
+    /* 入力欄 */
+    .field { display: flex; flex-direction: column; gap: 8px; }
+    .field label { font-size: 13px; color: var(--sub); letter-spacing: 0.1em; }
+    .field input {
+      width: 100%; min-height: 44px; padding: 10px 0;
+      border: 0; border-bottom: 1px solid var(--ink); border-radius: 0; outline: none;
+      background: transparent; color: var(--ink);
+      font-family: inherit; font-size: 16px;
+    }
+    .field input:focus { border-bottom: 2px solid var(--accent); padding-bottom: 9px; }
+    .field input::placeholder { color: #767676; }
+
+    /* 差し色のボタン */
+    .btn-accent {
+      display: flex; align-items: center; justify-content: center;
+      width: 100%; height: 56px; padding: 0 28px; border: 0;
+      background: var(--accent); color: #FFFFFF;
+      font-family: inherit; font-size: 16px; letter-spacing: 0.04em; text-decoration: none; cursor: pointer;
+    }
+    .btn-accent:hover { background: var(--accent-dark); color: #FFFFFF; }
+    .btn-accent:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+    .error, .message { margin: 0; padding: 14px 16px; border: 1px solid var(--accent); color: var(--accent); font-size: 13px; line-height: 1.6; }
+    .message { border-color: var(--line); color: var(--ink); }
+
+    /* スマホ：戻るボタン付きの見出し */
+    .backbar { display: flex; align-items: center; justify-content: space-between; }
+    .back { width: 44px; height: 44px; margin-left: -11px; display: flex; align-items: center; justify-content: center; color: var(--ink); }
+    .backbar-title { font-size: 17px; letter-spacing: 0.04em; }
+    .backbar-space { width: 44px; }
+
+    /* PC：上のメニュー（スマホでは隠す） */
+    .topbar { display: none; }
+    .topnav { display: flex; align-items: center; gap: 36px; }
+    .topnav a { display: flex; align-items: center; height: 72px; font-size: 14px; color: var(--sub); text-decoration: none; border-bottom: 3px solid transparent; }
+    .topnav a:hover { color: var(--ink); }
+    .topnav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+    .topnav form { margin: 0; }
+    .topuser { font-size: 14px; }
+    .text-button {
+      min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--sub);
+      font-family: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+    }
+    .page-title { margin: 0; font-size: 28px; font-weight: 400; letter-spacing: 0.04em; }
+
+    @media (min-width: 960px) {
+      .topbar {
+        display: flex; justify-content: space-between; align-items: center;
+        height: 72px; padding: 0 64px; border-bottom: 1px solid var(--line);
+      }
+      .brand { display: flex; align-items: center; gap: 10px; font-size: 20px; letter-spacing: 0.04em; text-decoration: none; }
+      .page { max-width: 1280px; min-height: 0; padding: 48px 64px; gap: 40px; }
+      .backbar { display: none; }
     }
 
+    /* ---------- ホーム ---------- */
     .header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-    .app-name { font-size: 17px; letter-spacing: 0.04em; }
+    .app-name { display: flex; align-items: center; gap: 8px; font-size: 17px; letter-spacing: 0.04em; }
     .header-right { display: flex; align-items: center; gap: 16px; min-width: 0; }
     .header-link { flex-shrink: 0; padding: 12px 0; font-size: 13px; color: var(--sub); text-decoration: none; }
     .header-link:hover { color: var(--ink); }
     .current-user { min-width: 0; max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
 
-    .section { display: flex; flex-direction: column; }
-    .section-title { margin: 0 0 14px; font-size: 13px; font-weight: 400; color: var(--sub); letter-spacing: 0.1em; }
-    .empty { margin: 0; font-size: 13px; color: var(--sub); }
+    .main { flex: 1; display: flex; flex-direction: column; gap: 36px; }
 
     .incoming { border: 1px solid var(--ink); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
     .incoming + .incoming { margin-top: 12px; }
-    .lane { display: block; width: 100%; height: 72px; }
+    .lane { display: block; width: 100%; height: auto; aspect-ratio: 5 / 1; }
     .incoming-note { font-size: 13px; color: var(--sub); overflow-wrap: anywhere; }
     .incoming-note b { color: var(--ink); font-weight: 400; }
     .countdown { font-size: 26px; letter-spacing: 0.04em; line-height: 1.2; font-variant-numeric: tabular-nums; }
@@ -64,42 +125,49 @@
     .song-title { margin-top: 2px; font-size: 17px; overflow-wrap: anywhere; text-underline-offset: 3px; }
     .song-artist { font-size: 13px; color: var(--sub); overflow-wrap: anywhere; }
     .song-message { margin-top: 8px; font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; }
-    .new-tag { display: inline-block; margin-left: 6px; padding: 0 6px; background: var(--ink); color: var(--bg); font-size: 11px; vertical-align: 2px; }
+    .new-tag { display: inline-block; margin-left: 8px; padding: 0 6px; background: var(--accent); color: #FFFFFF; font-size: 11px; vertical-align: 1px; }
 
-    .bottom { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
+    /* 今日の一曲を送る */
+    .send-area { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
+    .send-intro { display: none; }
     .send-open {
       display: flex; align-items: center; justify-content: center;
-      height: 56px; background: var(--ink); color: var(--bg);
+      height: 56px; background: var(--accent); color: #FFFFFF;
       font-size: 16px; letter-spacing: 0.04em; cursor: pointer; list-style: none;
     }
+    .send-open:hover { background: var(--accent-dark); }
     .send-open::-webkit-details-marker { display: none; }
-    .send-open:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+    .send-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    details[open] .send-open { background: #FFFFFF; color: var(--accent); border: 1px solid var(--accent); }
     .send-note { font-size: 12px; color: var(--sub); text-align: center; }
-
     .send-form { display: flex; flex-direction: column; gap: 24px; margin-top: 28px; }
-    .field { display: flex; flex-direction: column; gap: 8px; }
     .field-head { display: flex; justify-content: space-between; align-items: baseline; }
-    .field label { font-size: 13px; color: var(--sub); letter-spacing: 0.1em; }
     .count { font-size: 12px; color: var(--sub); }
-    .field input {
-      width: 100%; min-height: 44px; padding: 10px 0;
-      border: 0; border-bottom: 1px solid var(--ink); border-radius: 0; outline: none;
-      background: transparent; color: var(--ink);
-      font-family: inherit; font-size: 16px;
-    }
-    .field input:focus { border-bottom-width: 2px; padding-bottom: 9px; }
-    .field input::placeholder { color: #767676; }
-    .send-submit {
-      height: 56px; border: 0; background: var(--ink); color: var(--bg);
-      font-family: inherit; font-size: 16px; letter-spacing: 0.04em; cursor: pointer;
-    }
-    .send-submit:hover { background: #333333; }
-    .send-submit:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+    .send-submit { height: 56px; }
 
     .logout-form { text-align: center; }
-    .logout {
-      min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--sub);
-      font-family: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+
+    @media (min-width: 960px) {
+      .header, .logout-form, .send-note { display: none; }
+      .main {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-areas: "incoming received" "send received";
+        grid-template-rows: auto 1fr;
+        column-gap: 64px; row-gap: 40px; align-items: start;
+      }
+      .incoming-section { grid-area: incoming; }
+      .received-section { grid-area: received; }
+      .send-area { grid-area: send; margin-top: 0; padding: 28px; background: var(--paper); gap: 20px; }
+      .send-intro { display: flex; align-items: center; gap: 24px; }
+      .send-intro-text { display: flex; flex-direction: column; gap: 6px; }
+      .send-heading { font-size: 18px; }
+      .send-sub { font-size: 13px; color: var(--sub); }
+      .send-form { margin-top: 24px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .send-open { transition: none; }
     }
 
     /* 鳩のアニメーション用（画面の一番上に重ねる） */
@@ -141,9 +209,19 @@
   </style>
 </head>
 <body>
+  <header class="topbar">
+    <a class="brand" href="/"><svg class="pix" aria-hidden="true" width="42" height="30" viewBox="0 0 14 10" shape-rendering="crispEdges"><rect x="4" y="0" width="2" height="1" fill="#111111"/><rect x="3" y="1" width="1" height="1" fill="#111111"/><rect x="4" y="1" width="2" height="1" fill="#D3D6DC"/><rect x="6" y="1" width="1" height="1" fill="#111111"/><rect x="2" y="2" width="1" height="1" fill="#111111"/><rect x="3" y="2" width="4" height="1" fill="#D3D6DC"/><rect x="7" y="2" width="1" height="1" fill="#111111"/><rect x="11" y="2" width="2" height="1" fill="#111111"/><rect x="1" y="3" width="1" height="1" fill="#111111"/><rect x="2" y="3" width="1" height="1" fill="#9A9EA8"/><rect x="3" y="3" width="4" height="1" fill="#D3D6DC"/><rect x="7" y="3" width="1" height="1" fill="#9A9EA8"/><rect x="8" y="3" width="1" height="1" fill="#111111"/><rect x="10" y="3" width="1" height="1" fill="#111111"/><rect x="11" y="3" width="1" height="1" fill="#5F8A7B"/><rect x="12" y="3" width="2" height="1" fill="#111111"/><rect x="0" y="4" width="1" height="1" fill="#111111"/><rect x="1" y="4" width="9" height="1" fill="#9A9EA8"/><rect x="10" y="4" width="1" height="1" fill="#5F8A7B"/><rect x="11" y="4" width="1" height="1" fill="#FFFFFF"/><rect x="12" y="4" width="1" height="1" fill="#111111"/><rect x="13" y="4" width="1" height="1" fill="#E3A04A"/><rect x="1" y="5" width="1" height="1" fill="#111111"/><rect x="2" y="5" width="9" height="1" fill="#9A9EA8"/><rect x="11" y="5" width="2" height="1" fill="#111111"/><rect x="2" y="6" width="2" height="1" fill="#111111"/><rect x="4" y="6" width="5" height="1" fill="#9A9EA8"/><rect x="9" y="6" width="2" height="1" fill="#111111"/><rect x="4" y="7" width="5" height="1" fill="#111111"/><rect x="6" y="8" width="1" height="1" fill="#111111"/><rect x="7" y="8" width="2" height="1" fill="#F1EBDD"/><rect x="9" y="8" width="1" height="1" fill="#111111"/><rect x="6" y="9" width="4" height="1" fill="#111111"/></svg>music-letter</a>
+    <nav class="topnav" aria-label="メニュー">
+      <a href="/" aria-current="page">ホーム</a>
+      <a href="/list">音楽リスト</a>
+      <a href="/friends">友だち</a>
+      {% if user_name %}<span class="topuser">{{ user_name }}</span>{% endif %}
+      <form action="/logout" method="post"><button class="text-button" type="submit">ログアウト</button></form>
+    </nav>
+  </header>
   <div class="page">
     <header class="header">
-      <span class="app-name">music-letter</span>
+      <span class="app-name"><svg class="pix" aria-hidden="true" width="28" height="20" viewBox="0 0 14 10" shape-rendering="crispEdges"><rect x="4" y="0" width="2" height="1" fill="#111111"/><rect x="3" y="1" width="1" height="1" fill="#111111"/><rect x="4" y="1" width="2" height="1" fill="#D3D6DC"/><rect x="6" y="1" width="1" height="1" fill="#111111"/><rect x="2" y="2" width="1" height="1" fill="#111111"/><rect x="3" y="2" width="4" height="1" fill="#D3D6DC"/><rect x="7" y="2" width="1" height="1" fill="#111111"/><rect x="11" y="2" width="2" height="1" fill="#111111"/><rect x="1" y="3" width="1" height="1" fill="#111111"/><rect x="2" y="3" width="1" height="1" fill="#9A9EA8"/><rect x="3" y="3" width="4" height="1" fill="#D3D6DC"/><rect x="7" y="3" width="1" height="1" fill="#9A9EA8"/><rect x="8" y="3" width="1" height="1" fill="#111111"/><rect x="10" y="3" width="1" height="1" fill="#111111"/><rect x="11" y="3" width="1" height="1" fill="#5F8A7B"/><rect x="12" y="3" width="2" height="1" fill="#111111"/><rect x="0" y="4" width="1" height="1" fill="#111111"/><rect x="1" y="4" width="9" height="1" fill="#9A9EA8"/><rect x="10" y="4" width="1" height="1" fill="#5F8A7B"/><rect x="11" y="4" width="1" height="1" fill="#FFFFFF"/><rect x="12" y="4" width="1" height="1" fill="#111111"/><rect x="13" y="4" width="1" height="1" fill="#E3A04A"/><rect x="1" y="5" width="1" height="1" fill="#111111"/><rect x="2" y="5" width="9" height="1" fill="#9A9EA8"/><rect x="11" y="5" width="2" height="1" fill="#111111"/><rect x="2" y="6" width="2" height="1" fill="#111111"/><rect x="4" y="6" width="5" height="1" fill="#9A9EA8"/><rect x="9" y="6" width="2" height="1" fill="#111111"/><rect x="4" y="7" width="5" height="1" fill="#111111"/><rect x="6" y="8" width="1" height="1" fill="#111111"/><rect x="7" y="8" width="2" height="1" fill="#F1EBDD"/><rect x="9" y="8" width="1" height="1" fill="#111111"/><rect x="6" y="9" width="4" height="1" fill="#111111"/></svg>music-letter</span>
       <div class="header-right">
         <a class="header-link" href="/friends">友だち</a>
         <a class="header-link" href="/list">音楽リスト</a>
@@ -153,68 +231,78 @@
       </div>
     </header>
 
-    <section class="section">
-      <h2 class="section-title">配達中</h2>
-      {% for item in incoming_posts %}
-        <div class="incoming">
-          <canvas class="lane" data-posted-at="{{ item[0] }}" aria-label="手紙を持った伝書鳩が、届け先に向かって飛んでいる"></canvas>
-          <span class="incoming-note"><b>{{ item[1] }}</b> から · {{ item[0][5:10].replace('-', '.') }} {{ item[0][11:16] }} 投函</span>
-          <div><span class="countdown" data-posted-at="{{ item[0] }}">--:--:--</span><span class="countdown-unit">で届く</span></div>
-        </div>
-      {% else %}
-        <p class="empty">配達中の曲はありません</p>
-      {% endfor %}
-    </section>
+    <main class="main">
+      <section class="incoming-section">
+        <h2 class="section-title">配達中</h2>
+        {% for item in incoming_posts %}
+          <div class="incoming">
+            <canvas class="lane" data-posted-at="{{ item[0] }}" aria-label="手紙を持った伝書鳩が、届け先に向かって飛んでいる"></canvas>
+            <span class="incoming-note"><b>{{ item[1] }}</b> から · {{ item[0][5:10].replace('-', '.') }} {{ item[0][11:16] }} 投函</span>
+            <div><span class="countdown" data-posted-at="{{ item[0] }}">--:--:--</span><span class="countdown-unit">で届く</span></div>
+          </div>
+        {% else %}
+          <p class="empty">配達中の曲はありません</p>
+        {% endfor %}
+      </section>
 
-    <section class="section">
-      <h2 class="section-title">届いた曲</h2>
-      {% for post in receive_posts %}
-        <div class="song" data-posted-at="{{ post[6] }}">
-          <span class="song-date">{{ post[6][5:10].replace('-', '.') }} 投函</span>
-          {% if post[4].startswith("https://") %}
-            <a class="song-title" href="{{ post[4] }}" rel="noopener noreferrer" target="_blank">{{ post[2] }}</a>
-          {% else %}
-            <span class="song-title">{{ post[2] }}</span>
-          {% endif %}
-          <span class="song-artist">{{ post[3] }}</span>
-          <span class="song-message">「{{ post[5] }}」</span>
-        </div>
-      {% else %}
-        <p class="empty">まだ届いた曲はありません</p>
-      {% endfor %}
-    </section>
+      <section class="received-section">
+        <h2 class="section-title">届いた曲</h2>
+        {% for post in receive_posts %}
+          <div class="song" data-posted-at="{{ post[6] }}">
+            <span class="song-date">{{ post[6][5:10].replace('-', '.') }} 投函</span>
+            {% if post[4].startswith("https://") %}
+              <a class="song-title" href="{{ post[4] }}" rel="noopener noreferrer" target="_blank">{{ post[2] }}</a>
+            {% else %}
+              <span class="song-title">{{ post[2] }}</span>
+            {% endif %}
+            <span class="song-artist">{{ post[3] }}</span>
+            <span class="song-message">「{{ post[5] }}」</span>
+          </div>
+        {% else %}
+          <p class="empty">まだ届いた曲はありません</p>
+        {% endfor %}
+      </section>
 
-    <div class="bottom">
-      <details>
-        <summary class="send-open">今日の一曲を送る</summary>
-        <form class="send-form" id="send-form" action="/posts" method="post">
-          <div class="field">
-            <label for="title">曲名</label>
-            <input type="text" id="title" name="title" required>
+      <div class="send-area">
+        <div class="send-intro">
+          <svg class="pix send-envelope" aria-hidden="true" width="80" height="45" viewBox="0 0 16 9" shape-rendering="crispEdges"><rect x="0" y="0" width="16" height="1" fill="#111111"/><rect x="0" y="1" width="2" height="1" fill="#111111"/><rect x="2" y="1" width="12" height="1" fill="#F1EBDD"/><rect x="14" y="1" width="2" height="1" fill="#111111"/><rect x="0" y="2" width="1" height="1" fill="#111111"/><rect x="1" y="2" width="1" height="1" fill="#F1EBDD"/><rect x="2" y="2" width="2" height="1" fill="#111111"/><rect x="4" y="2" width="8" height="1" fill="#F1EBDD"/><rect x="12" y="2" width="2" height="1" fill="#111111"/><rect x="14" y="2" width="1" height="1" fill="#F1EBDD"/><rect x="15" y="2" width="1" height="1" fill="#111111"/><rect x="0" y="3" width="1" height="1" fill="#111111"/><rect x="1" y="3" width="2" height="1" fill="#F1EBDD"/><rect x="3" y="3" width="2" height="1" fill="#111111"/><rect x="5" y="3" width="6" height="1" fill="#F1EBDD"/><rect x="11" y="3" width="2" height="1" fill="#111111"/><rect x="13" y="3" width="2" height="1" fill="#F1EBDD"/><rect x="15" y="3" width="1" height="1" fill="#111111"/><rect x="0" y="4" width="1" height="1" fill="#111111"/><rect x="1" y="4" width="4" height="1" fill="#F1EBDD"/><rect x="5" y="4" width="2" height="1" fill="#111111"/><rect x="7" y="4" width="2" height="1" fill="#F1EBDD"/><rect x="9" y="4" width="2" height="1" fill="#111111"/><rect x="11" y="4" width="4" height="1" fill="#F1EBDD"/><rect x="15" y="4" width="1" height="1" fill="#111111"/><rect x="0" y="5" width="1" height="1" fill="#111111"/><rect x="1" y="5" width="6" height="1" fill="#F1EBDD"/><rect x="7" y="5" width="2" height="1" fill="#B45A5A"/><rect x="9" y="5" width="6" height="1" fill="#F1EBDD"/><rect x="15" y="5" width="1" height="1" fill="#111111"/><rect x="0" y="6" width="1" height="1" fill="#111111"/><rect x="1" y="6" width="14" height="1" fill="#F1EBDD"/><rect x="15" y="6" width="1" height="1" fill="#111111"/><rect x="0" y="7" width="1" height="1" fill="#111111"/><rect x="1" y="7" width="14" height="1" fill="#F1EBDD"/><rect x="15" y="7" width="1" height="1" fill="#111111"/><rect x="0" y="8" width="16" height="1" fill="#111111"/></svg>
+          <div class="send-intro-text">
+            <span class="send-heading">今日の一曲</span>
+            <span class="send-sub">送った曲は、24時間後に届きます</span>
           </div>
-          <div class="field">
-            <label for="artist">アーティスト</label>
-            <input type="text" id="artist" name="artist" required>
-          </div>
-          <div class="field">
-            <label for="url">YT MusicのURL</label>
-            <input type="url" id="url" name="url" placeholder="https://" required>
-          </div>
-          <div class="field">
-            <div class="field-head">
-              <label for="message">ひとこと</label>
-              <span class="count"><span id="message-count">0</span> / 35</span>
+        </div>
+        <details>
+          <summary class="send-open">今日の一曲を送る</summary>
+          <form class="send-form" id="send-form" action="/posts" method="post">
+            <div class="field">
+              <label for="title">曲名</label>
+              <input type="text" id="title" name="title" required>
             </div>
-            <input type="text" id="message" name="message" maxlength="35" placeholder="今日をひとことで" required>
-          </div>
-          <button class="send-submit" id="send-submit" type="submit">送る</button>
-        </form>
-      </details>
-      <span class="send-note">送った曲は24時間後に届きます</span>
-      <form class="logout-form" action="/logout" method="post">
-        <button class="logout" type="submit">ログアウト</button>
-      </form>
-    </div>
+            <div class="field">
+              <label for="artist">アーティスト</label>
+              <input type="text" id="artist" name="artist" required>
+            </div>
+            <div class="field">
+              <label for="url">YT MusicのURL</label>
+              <input type="url" id="url" name="url" placeholder="https://" required>
+            </div>
+            <div class="field">
+              <div class="field-head">
+                <label for="message">ひとこと</label>
+                <span class="count"><span id="message-count">0</span> / 35</span>
+              </div>
+              <input type="text" id="message" name="message" maxlength="35" placeholder="今日をひとことで" required>
+            </div>
+            <button class="btn-accent send-submit" id="send-submit" type="submit">封をして送る</button>
+          </form>
+        </details>
+        <span class="send-note">送った曲は、24時間後に届きます</span>
+      </div>
+    </main>
+
+    <form class="logout-form" action="/logout" method="post">
+      <button class="text-button" type="submit">ログアウト</button>
+    </form>
   </div>
 
   <script>
@@ -299,7 +387,7 @@
       ".....kkkk....."
     ], FRONT);
     // 手紙（閉じた封筒・開いた封筒の奥側・開いた封筒の手前側）
-    const ENVELOPE = { k: "#111111", p: "#F1EBDD", d: "#CFC6B0", r: "#B8323F" };
+    const ENVELOPE = { k: "#111111", p: "#F1EBDD", d: "#CFC6B0", r: "#B45A5A" };
     const envClosed = sprite([
       "................",
       "................",
