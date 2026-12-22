@@ -1,4 +1,4 @@
-from fastapi import FastAPI,Form,Request,HTTPException
+from fastapi import FastAPI,Form,Request,HTTPException,Depends
 from fastapi.templating import Jinja2Templates
 from fastapi.responses import HTMLResponse, RedirectResponse
 import sqlite3
@@ -67,11 +67,20 @@ def get_user_id(request:Request):
         return None
     return user_id
 
-@app.get("/", response_class=HTMLResponse)
-def home_page(request: Request):
+def login_check(request:Request):
     user_id = get_user_id(request)
     if user_id is None:
-        return RedirectResponse(url="/login", status_code=303)
+        raise NotLoggedInError()
+    return user_id
+class NotLoggedInError(Exception):
+    pass
+
+@app.exception_handler(NotLoggedInError)
+def handle_not_logged_in(request: Request, exc: NotLoggedInError):
+    return RedirectResponse(url="/login", status_code=303)
+
+@app.get("/", response_class=HTMLResponse)
+def home_page(request: Request, user_id: int = Depends(login_check)):
 
     delivery_cutoff = str(datetime.now() - timedelta(days=1))
     conn = sqlite3.connect('posts.db')
@@ -91,10 +100,8 @@ def create_post(request: Request,
                 artist: str = Form(),
                 url: str = Form(),
                 message: str = Form(),
+                user_id: int = Depends(login_check),
                 ):
-    user_id = get_user_id(request)
-    if user_id is None:
-        return RedirectResponse(url="/login", status_code=303)
 
     if len(message) > 35:
         raise HTTPException(status_code=400, detail="不正な入力による字数制限")
@@ -144,10 +151,7 @@ def logout(request:Request):
     return response
 
 @app.get("/list", response_class=HTMLResponse)
-def music_list(request: Request):
-    user_id = get_user_id(request)
-    if user_id is None:
-        return RedirectResponse(url="/login", status_code=303)
+def music_list(request: Request, user_id: int = Depends(login_check)):
     delivery_cutoff = str(datetime.now() - timedelta(days=1))
     conn = sqlite3.connect("posts.db")
     send_posts = conn.execute("SELECT * FROM posts WHERE user_id = ? ORDER BY posted_at DESC",(user_id,)).fetchall()
@@ -177,10 +181,7 @@ def signup(request: Request, name: str = Form(), password: str = Form(), passwor
     return RedirectResponse(url="/login", status_code=303)
 
 @app.get("/friends", response_class=HTMLResponse)
-def friends_list(request: Request):
-    user_id = get_user_id(request)
-    if user_id is None:
-        return RedirectResponse(url="/login", status_code=303)
+def friends_list(request: Request, user_id: int = Depends(login_check)):
 
     conn = sqlite3.connect("posts.db")
     received_friend_requests = conn.execute("SELECT users.name,friendships.id FROM users JOIN friendships ON users.id = friendships.requester_id WHERE addressee_id = ? AND status = 'pending'",(user_id,)).fetchall()
@@ -194,10 +195,8 @@ def friends_list(request: Request):
 @app.post("/friends/request", response_class=HTMLResponse)
 def friends_request(request: Request,
                    name: str = Form(),
+                   user_id: int = Depends(login_check),
                    ): 
-    user_id = get_user_id(request)
-    if user_id is None:
-        return RedirectResponse(url="/login", status_code=303)
     conn = sqlite3.connect("posts.db")
 
     row = conn.execute("SELECT id FROM users WHERE name = ?",(name,)).fetchone()
@@ -228,10 +227,8 @@ def friends_request(request: Request,
 
 @app.post("/friends/accept", response_class=HTMLResponse)
 def friends_accept(request: Request,
-                   friendships_id: str = Form(),):
-    user_id = get_user_id(request)
-    if user_id is None:
-        return RedirectResponse(url="/login", status_code=303)
+                   friendships_id: str = Form(),
+                   user_id: int = Depends(login_check),):
     conn = sqlite3.connect("posts.db")
     conn.execute("UPDATE friendships SET status = 'accepted' WHERE id = ? AND addressee_id = ?",(friendships_id,user_id))#user_idも比べるのはfriedship_idだけではフロント側で改ざんされる可能性があるから
     conn.commit()
