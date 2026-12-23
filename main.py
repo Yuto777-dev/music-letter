@@ -67,13 +67,13 @@ def get_user_id(request:Request):
         return None
     return user_id
 
+class NotLoggedInError(Exception):
+    pass
 def login_check(request:Request):
     user_id = get_user_id(request)
     if user_id is None:
         raise NotLoggedInError()
     return user_id
-class NotLoggedInError(Exception):
-    pass
 
 @app.exception_handler(NotLoggedInError)
 def handle_not_logged_in(request: Request, exc: NotLoggedInError):
