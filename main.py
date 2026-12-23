@@ -265,5 +265,9 @@ class PostCreate(BaseModel):
     message: str
 
 @app.post("/api/posts")
-def api_receive_posts(post: PostCreate,request: Request):
+def api_post_creates(post: PostCreate,request: Request):
+    user_id = get_user_id(request)
+    if user_id is None:
+        raise HTTPException(status_code=401, detail="アクセス権なし")
+
     return post
