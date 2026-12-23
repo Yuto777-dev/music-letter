@@ -237,6 +237,9 @@ def friends_accept(request: Request,
 
 @app.get("/api/posts")
 def api_posts_list(request: Request):
+    user_id = get_user_id(request)
+    if user_id is None:
+        raise HTTPException(status_code=401, detail="アクセス権なし")
     conn = sqlite3.connect("posts.db")
     rows = conn.execute("SELECT * FROM posts").fetchall()
     conn.commit()
@@ -260,6 +263,7 @@ class PostCreate(BaseModel):
     artist: str
     url: str
     message: str
+
 @app.post("/api/posts")
-def api_receive_posts(post: PostCreate):
+def api_receive_posts(post: PostCreate,request: Request):
     return post
