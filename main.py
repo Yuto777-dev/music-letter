@@ -237,8 +237,12 @@ def friends_accept(request: Request,
 
 @app.get("/api/posts")
 def api_posts_list(request: Request):
+    user_id = get_user_id(request)
+    if user_id is None:
+        raise HTTPException(status_code=401, detail="アクセス権なし")
     conn = sqlite3.connect("posts.db")
-    rows = conn.execute("SELECT * FROM posts").fetchall()
+    delivery_cutoff = str(datetime.now() - timedelta(days=1))
+    rows = conn.execute("SELECT * FROM posts WHERE posted_at <= ? AND user_id <> ? ORDER BY posted_at DESC",(delivery_cutoff,user_id)).fetchall()
     conn.commit()
     conn.close() 
     posts = []
@@ -260,6 +264,11 @@ class PostCreate(BaseModel):
     artist: str
     url: str
     message: str
+
 @app.post("/api/posts")
-def api_receive_posts(post: PostCreate):
+def api_create_post(post: PostCreate,request: Request):
+    user_id = get_user_id(request)
+    if user_id is None:
+        raise HTTPException(status_code=401, detail="アクセス権なし")
+
     return post
