@@ -241,7 +241,8 @@ def api_posts_list(request: Request):
     if user_id is None:
         raise HTTPException(status_code=401, detail="アクセス権なし")
     conn = sqlite3.connect("posts.db")
-    rows = conn.execute("SELECT * FROM posts").fetchall()
+    delivery_cutoff = str(datetime.now() - timedelta(days=1))
+    rows = conn.execute("SELECT * FROM posts WHERE posted_at <= ? AND user_id <> ? ORDER BY posted_at DESC",(delivery_cutoff,user_id)).fetchall()
     conn.commit()
     conn.close() 
     posts = []
